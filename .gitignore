@@ -1,0 +1,4 @@
+portfolio/public/
+portfolio/resources/
+portfolio/.hugo_build.lock
+.DS_Store
