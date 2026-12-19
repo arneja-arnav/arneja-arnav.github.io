@@ -9,14 +9,25 @@ const isMobile = () => window.matchMedia(mobileQuery).matches;
 const isMobileMenu = () => {
   menuTrigger && menuTrigger.classList.toggle("hidden", !isMobile());
   menu && menu.classList.toggle("hidden", isMobile());
+  syncExpanded();
 };
+function syncExpanded() {
+  menuTrigger &&
+    menuTrigger.setAttribute(
+      "aria-expanded",
+      String(!!menu && !menu.classList.contains("hidden") && isMobile())
+    );
+}
 
 isMobileMenu();
 
 menuTrigger &&
   menuTrigger.addEventListener(
     "click",
-    () => menu && menu.classList.toggle("hidden")
+    () => {
+      menu && menu.classList.toggle("hidden");
+      syncExpanded();
+    }
   );
 
 window.addEventListener("resize", isMobileMenu);

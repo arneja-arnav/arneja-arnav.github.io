@@ -1,0 +1,35 @@
+{{- /* Newest Substack posts: fetched feed file, else committed list, else nothing. Titles are escaped as text; only https links accepted. */ -}}
+{{- $posts := slice -}}
+{{- $feedFile := "data/substack-feed.xml" -}}
+{{- if fileExists $feedFile -}}
+  {{- $d := readFile $feedFile | transform.Unmarshal -}}
+  {{- $items := slice -}}
+  {{- with $d.channel }}{{ with .item }}{{ if reflect.IsSlice . }}{{ $items = . }}{{ else }}{{ $items = slice . }}{{ end }}{{ end }}{{ end -}}
+  {{- range $items -}}
+    {{- if and (reflect.IsMap .) (eq (printf "%T" .title) "string") (eq (printf "%T" .link) "string") (hasPrefix .link "https://") -}}
+      {{- $posts = $posts | append (dict "title" .title "url" .link "date" (.pubDate | time.AsTime)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with site.Data.substack }}{{ range .posts }}
+    {{- if hasPrefix .url "https://" -}}
+      {{- $posts = $posts | append (dict "title" .title "url" .url "date" (.date | time.AsTime)) -}}
+    {{- end -}}
+  {{- end }}{{ end -}}
+{{- end -}}
+{{- $fmt := site.Params.dateform | default "Jan 2, 2006" -}}
+<section class="card" aria-labelledby="writing">
+    <h2 id="writing">Writing</h2>
+    {{- if $posts }}
+    <ul class="posts">
+        {{- range first 5 $posts }}
+        <li><a href="{{ .url }}" rel="noopener" target="_blank">{{ .title }}</a> <time datetime="{{ .date.Format "2006-01-02" }}">{{ .date.Format $fmt }}</time></li>
+        {{- end }}
+    </ul>
+    {{- end }}
+    <ul>
+        {{- range site.Params.social }}{{ if and (eq .name "substack") (hasPrefix .url "https://") }}
+        <li><a href="{{ .url }}" rel="noopener" target="_blank">{{ if $posts }}All posts on Substack{{ else }}Substack{{ end }}</a>{{ if not $posts }}<small>{{ .url | replaceRE "^https?://" "" | replaceRE "/$" "" }}</small>{{ end }}</li>
+        {{- end }}{{ end }}
+    </ul>
+</section>

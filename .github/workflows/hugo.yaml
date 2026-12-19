@@ -11,6 +11,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+  # Rebuild daily so the home page picks up new Substack posts
+  schedule:
+    - cron: "17 3 * * *"
+
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
@@ -50,6 +54,8 @@ jobs:
         uses: actions/configure-pages@v4
       - name: Install Node.js dependencies
         run: "[[ -f package-lock.json || -f npm-shrinkwrap.json ]] && npm ci || true"
+      - name: Refresh Substack feed (never fails the build)
+        run: bash scripts/fetch-substack.sh || true
       - name: Build with Hugo
         env:
           # For maximum backward compatibility with Hugo modules

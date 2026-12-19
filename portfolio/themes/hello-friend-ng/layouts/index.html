@@ -1,23 +1,35 @@
 {{ define "body" }}
-    <body class="{{ if .Site.Params.backgroundImage }} background-image" style="background-image: url('{{ .Site.Params.backgroundImage }}');" {{ else }}"{{ end }}>
+    <body>
 {{ end }}
 
 {{ define "main" }}
-    <main aria-role="main">
-        <div>
-            {{ if .Site.Params.Portrait.Path }}
-               <img src="{{ .Site.Params.Portrait.Path }}" class="circle" alt="{{ .Site.Params.Portrait.Alt }}" style="max-width:{{ .Site.Params.Portrait.MaxWidth }}" />
-            {{ end }}
+    <main class="home">
+        <h1>{{ .Site.Title }}</h1>
 
-            <h1>{{ .Site.Title }}</h1>
+        {{- with .Site.Params.homeSubtitle }}
+        <div class="home__summary"><p>{{ . }}</p></div>
+        {{- end }}
 
-            {{ partial "subtitle.html" . }}
-
-            {{- with .Site.Params.social }}
-                <div>
-                    {{ partial "social-icons.html" . }}
-                </div>
+        {{- with .Site.Params.social }}
+        <ul class="social">
+            {{- range . }}
+            <li><a href="{{ .url }}" rel="me noopener"{{ if hasPrefix .url "http" }} target="_blank"{{ end }}>{{ partial "svg.html" . }}{{ if eq .name "github" }}GitHub{{ else if eq .name "linkedin" }}LinkedIn{{ else }}{{ .name | humanize | title }}{{ end }}</a></li>
             {{- end }}
+        </ul>
+        {{- end }}
+
+        <div class="cards">
+            {{ partial "writing.html" . }}
         </div>
+
+        {{ $projects := where .Site.RegularPages "Section" "projects" }}
+        {{ with $projects }}
+        <section class="home__projects" aria-labelledby="projects">
+            <h2 id="projects">Projects</h2>
+            <div class="cards">
+                {{ range . }}{{ partial "project-card.html" . }}{{ end }}
+            </div>
+        </section>
+        {{ end }}
     </main>
 {{ end }}

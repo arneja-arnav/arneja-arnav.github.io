@@ -23,7 +23,7 @@ hugo --gc --minify --baseURL "https://arneja-arnav.github.io/"
 hugo new content/<section>/<name>.md
 ```
 
-Hugo is not installed in this environment — check with `which hugo` before assuming it's available. CI pins `HUGO_VERSION: 0.111.3` (extended) and also installs Dart Sass Embedded, so if the theme's SCSS pipeline needs compiling, both are required.
+Hugo 0.111.3 extended is installed on PATH (`~/.local/bin/hugo`), matching the version CI pins (`HUGO_VERSION: 0.111.3`, extended). CI also installs Dart Sass Embedded, which the theme's SCSS pipeline may need.
 
 There is no lint/test suite in this repo.
 
@@ -36,5 +36,5 @@ There is no lint/test suite in this repo.
 - **Config**: `portfolio/config.toml` — theme selection, menu, social links, and site params live here. `theme = "hello-friend-ng"`.
 - **Content**: `portfolio/content/` — Markdown pages. Currently just the homepage (`_index.md`), an About section, and a placeholder project. Front matter format is inconsistent across files (some TOML `+++`, some YAML `---`) — match whatever the file you're editing already uses.
 - **Theme**: `portfolio/themes/hello-friend-ng/` is committed directly as regular files in this repo — it is not a git submodule. Edits to theme layouts/assets happen directly in that directory; there's no upstream sync step.
-- **Site-level overrides**: `portfolio/static/main.css` is a site-level static override merged over the theme's static assets by Hugo's cascade — this is the place for small style tweaks without touching the theme itself.
+- **Styling**: Direction B (editorial paper). Colour tokens and rules live in the theme: `assets/scss/_variables.scss` and `assets/scss/_editorial.scss` (loaded last). There is no site-level `static/main.css` any more. Fraunces is bundled in the theme `static/fonts/` with its licence file.
 - **Generated output is gitignored**: `portfolio/public/` (build output) and `portfolio/resources/` (Hugo's asset cache) are not committed — CI rebuilds them fresh on every deploy. A local build will create/modify them; they're covered by `.gitignore` so they won't show up as changes to commit.

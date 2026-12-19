@@ -1,9 +1,10 @@
 # TODO: Replace with the actual domain name when deploying
 baseurl      = "https://arneja-arnav.github.io/"
-title        = "Arnavdeep's portfolio"
+title        = "Arnavdeep Singh Arneja"
 languageCode = "en-us"
 theme        = "hello-friend-ng"
 paginate     = 10
+disableKinds = ["taxonomy", "term"]
 
 [params]
   dateform        = "Jan 2, 2006"
@@ -12,7 +13,7 @@ paginate     = 10
   dateformNumTime = "2006-01-02 15:04"
 
   # Subtitle for home
-  homeSubtitle = "This is my portfolio"
+  homeSubtitle = "Cybersecurity consultant, IT audit"
 
   # Set disableReadOtherPosts to true in order to hide the links to other posts.
   disableReadOtherPosts = false
@@ -24,13 +25,14 @@ paginate     = 10
   enableGlobalLanguageMenu = false
 
   # Metadata mostly used in document's head
-  description = "My portfolio website"
+  description = "Portfolio of Arnavdeep Singh Arneja, a cybersecurity consultant working in IT audit."
   keywords = "homepage, blog"
-  images = [""]
+  images = ["https://arneja-arnav.github.io/og-image.png"]
+
+  EnableThemeToggle = true
 
   [params.logo]
-    logoMark     = ">"
-    logoText     = "$ cd /home/"
+    logoText     = "Arnavdeep"
     logoHomeLink = "/"
 
 [taxonomies]
@@ -57,15 +59,10 @@ paginate     = 10
   url  = "https://arnejaarnav.substack.com/"
 
 [languages.en]
-    title = "Arnav"
-    subtitle = "Arnavdeep's Portfolio"
     keywords = ""
     #copyright = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>'
     readOtherPosts = "Read other posts"
 
-    [languages.en.params.logo]
-      logoText = "Arnavdeep's Portfolio"
-      logoHomeLink = "/"
     # or
     #
     # path = "/img/your-example-logo.svg"
@@ -84,6 +81,6 @@ paginate     = 10
       url        = "https://drive.google.com/file/d/1eSiqgPgyP3DNKpwjIk_tbyZ5ehzSzf8C/view?usp=sharing"
 
     [[menu.main]]
-      identifier = "Blog"
-      name       = "My Blog"
-      url        = "https://arin.bearblog.dev/"
+      identifier = "Writing"
+      name       = "Writing"
+      url        = "https://arnejaarnav.substack.com/"

@@ -1,16 +1,18 @@
 ---
 title: "About Me"
 date: 2023-09-10T10:00:00+00:00
-description: "A brief introduction about me."
+description: "About Arnavdeep Singh Arneja, a cybersecurity consultant working in IT audit with Deloitte."
 ---
 
-Hello, I'm **Arnavdeep Singh Arneja**. I am a Final Year Engineering Undergrad at *Thapar Institute of Engineering and Technology*. Welcome to my "About Me" page.
+Hello, I'm **Arnavdeep Singh Arneja**. I'm a cybersecurity consultant working with Deloitte, focused on IT audit.
 
-### Background
+## Background
 
-I’m a highly motivated professional with a strong background in electronics, instrumentation, and control engineering. My passion for technology has driven me to excel in software engineering and research.  Alongside my major in instrumentation, I’m well-versed in operating systems, system design, and algorithmic design. My unique blend of electronics and computer engineering experience has given me a deep appreciation for the synergy between hardware and computing.
+IT audit means checking that an organisation's technology systems and controls are secure, reliable and working as intended. That is the work I do day to day.
 
-### Contact
+I hold an engineering degree from *Thapar Institute of Engineering and Technology*, where my major was instrumentation, with electronics and control engineering. I also built up a software side: operating systems, system design and algorithm design, along with some research. Knowing both the hardware and the software helps me understand how the systems I review actually work.
+
+## Contact
 
 Feel free to [contact me](mailto:arneja.arnavsingh@gmail.com) for inquiries or collaborations.
 

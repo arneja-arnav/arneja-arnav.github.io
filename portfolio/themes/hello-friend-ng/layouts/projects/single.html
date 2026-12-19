@@ -1,0 +1,11 @@
+{{ define "main" }}
+    <main class="post">
+        {{ if .Params.sample }}<p class="sample-note">Sample only: this page shows how a project will look. The text below is placeholder, not real work.</p>{{ end }}
+        <h1 class="post-title">{{ .Title }}</h1>
+        {{ with .Description }}<p class="home__summary">{{ . }}</p>{{ end }}
+        {{ with .Params.tags }}<ul class="tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        {{ with .Params.link }}{{ if hasPrefix . "https://" }}<p><a href="{{ . }}" rel="noopener" target="_blank">View project</a></p>{{ end }}{{ end }}
+        <div class="post-content">{{ .Content }}</div>
+        <p><a href="{{ "/" | relURL }}">Back to home</a></p>
+    </main>
+{{ end }}
