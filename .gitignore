@@ -2,4 +2,4 @@ portfolio/public/
 portfolio/resources/
 portfolio/.hugo_build.lock
 .DS_Store
-portfolio/data/substack-feed.xml
+portfolio/data/substacklive.json

@@ -1,22 +1,13 @@
-{{- /* Newest Substack posts: fetched feed file, else committed list, else nothing. Titles are escaped as text; only https links accepted. */ -}}
+{{- /* Newest Substack posts. Titles are escaped as text; only https links accepted. */ -}}
 {{- $posts := slice -}}
-{{- $feedFile := "data/substack-feed.xml" -}}
-{{- if fileExists $feedFile -}}
-  {{- $d := readFile $feedFile | transform.Unmarshal -}}
-  {{- $items := slice -}}
-  {{- with $d.channel }}{{ with .item }}{{ if reflect.IsSlice . }}{{ $items = . }}{{ else }}{{ $items = slice . }}{{ end }}{{ end }}{{ end -}}
-  {{- range $items -}}
-    {{- if and (reflect.IsMap .) (eq (printf "%T" .title) "string") (eq (printf "%T" .link) "string") (hasPrefix .link "https://") -}}
-      {{- $posts = $posts | append (dict "title" .title "url" .link "date" (.pubDate | time.AsTime)) -}}
-    {{- end -}}
+{{- /* Live list written by scripts/fetch-substack.sh (validated), else the committed list. */ -}}
+{{- $src := site.Data.substacklive -}}
+{{- if not (and $src $src.posts) }}{{ $src = site.Data.substack }}{{ end -}}
+{{- with $src }}{{ range .posts }}
+  {{- if hasPrefix .url "https://" -}}
+    {{- $posts = $posts | append (dict "title" .title "url" .url "date" (.date | time.AsTime)) -}}
   {{- end -}}
-{{- else -}}
-  {{- with site.Data.substack }}{{ range .posts }}
-    {{- if hasPrefix .url "https://" -}}
-      {{- $posts = $posts | append (dict "title" .title "url" .url "date" (.date | time.AsTime)) -}}
-    {{- end -}}
-  {{- end }}{{ end -}}
-{{- end -}}
+{{- end }}{{ end -}}
 {{- $fmt := site.Params.dateform | default "Jan 2, 2006" -}}
 <section class="card" aria-labelledby="writing">
     <h2 id="writing">Writing</h2>
