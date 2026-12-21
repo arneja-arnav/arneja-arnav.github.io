@@ -1,11 +1,14 @@
 {{ define "main" }}
-    <main class="post">
-        {{ if .Params.sample }}<p class="sample-note">Sample only: this page shows how a project will look. The text below is placeholder, not real work.</p>{{ end }}
-        <h1 class="post-title">{{ .Title }}</h1>
-        {{ with .Description }}<p class="home__summary">{{ . }}</p>{{ end }}
-        {{ with .Params.tags }}<ul class="tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
-        {{ with .Params.link }}{{ if hasPrefix . "https://" }}<p><a href="{{ . }}" rel="noopener" target="_blank">View project</a></p>{{ end }}{{ end }}
-        <div class="post-content">{{ .Content }}</div>
-        <p><a href="{{ "/" | relURL }}">Back to home</a></p>
-    </main>
+{{- $ext := "" }}{{ with .Params.link }}{{ if hasPrefix . "https://" }}{{ $ext = . }}{{ end }}{{ end }}
+<article class="page">
+    <p class="eyebrow"><a href="{{ "projects/" | relURL }}">Projects</a></p>
+    {{ if .Params.sample }}<p class="note">Sample only: this page shows how a project will look. The text below is placeholder, not real work.</p>{{ end }}
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+    <p class="meta">{{ with .Date }}{{ if not .IsZero }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "Jan 2006" }}</time>{{ end }}{{ end }}</p>
+    {{ with .Params.tags }}<ul class="tags" aria-label="Tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ with $ext }}<p><a class="btn" href="{{ . }}" rel="noopener" target="_blank">{{ if hasPrefix . "https://github.com/" }}View on GitHub{{ else }}View project{{ end }}</a></p>{{ end }}
+    <div class="prose">{{ .Content }}</div>
+    <p class="more"><a href="{{ "projects/" | relURL }}">All projects</a></p>
+</article>
 {{ end }}

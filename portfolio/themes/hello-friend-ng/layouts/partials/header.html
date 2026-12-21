@@ -1,21 +1,6 @@
-<header class="header">
-    <span class="header__inner">
-        {{ partial "logo.html" . }}
-
-        <span class="header__right">
-            {{ if len .Site.Menus }}
-                {{ partial "menu.html" . }}
-                <button type="button" class="menu-trigger" aria-label="Menu" aria-controls="site-menu" aria-expanded="false">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M0 0h24v24H0z" fill="none"/>
-                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
-                    </svg>
-                </button>
-            {{ end }}
-
-            {{- if .Site.Params.EnableThemeToggle }}
-                <button type="button" class="theme-toggle not-selectable" aria-label="Switch light or dark theme">{{ partial "theme-toggle-icon.html" . }}</button>
-            {{- end}}
-        </span>
-    </span>
+<header class="top">
+    <a class="brand" href="{{ "/" | relURL }}" aria-label="{{ .Site.Title }}, home"><span class="mono-badge" aria-hidden="true">{{ .Site.Params.monogram | default "AS" }}</span><span>{{ .Site.Title }}</span></a>
+    {{- if .Site.Params.EnableThemeToggle }}
+    <button class="toggle" data-theme-toggle type="button" aria-pressed="false"><span>Dark</span><span class="knob" aria-hidden="true"></span></button>
+    {{- end }}
 </header>

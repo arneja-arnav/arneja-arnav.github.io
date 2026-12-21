@@ -1,6 +1,9 @@
-<article class="card project">
-    <h3 class="project__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Params.sample }} <span class="badge">Sample</span>{{ end }}</h3>
+{{- /* One project card. Link to the page, plus the external link when it is https. */ -}}
+{{- $ext := "" }}{{ with .Params.link }}{{ if hasPrefix . "https://" }}{{ $ext = . }}{{ end }}{{ end }}
+<article class="cardx project">
+    {{- with .Date }}{{ if not .IsZero }}<time class="meta" datetime="{{ .Format "2006-01-02" }}">{{ .Format "Jan 2006" }}</time>{{ end }}{{ end }}
+    <h3 class="project__title"><a class="project__main" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
     {{ with .Description }}<p class="project__line">{{ . }}</p>{{ end }}
-    {{ with .Params.tags }}<ul class="tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
-    {{ with .Params.link }}{{ if hasPrefix . "https://" }}<a class="project__link" href="{{ . }}" rel="noopener" target="_blank">View project</a>{{ end }}{{ end }}
+    {{ with .Params.tags }}<ul class="tags" aria-label="Tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ with $ext }}<a class="project__ext" href="{{ . }}" rel="noopener" target="_blank">{{ if hasPrefix . "https://github.com/" }}View on GitHub{{ else }}View project{{ end }}</a>{{ end }}
 </article>

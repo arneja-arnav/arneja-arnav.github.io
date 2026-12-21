@@ -1,0 +1,12 @@
+{{- /* Renders a list of pieces (text / mark / term) as one element, then the notes for its terms. dict: tag, class, segs */ -}}
+{{- $notes := site.Data.home.notes -}}
+{{ printf "<%s>" .tag | safeHTML }}
+{{- range .segs -}}
+  {{- if .term -}}<span class="term{{ with .tone }} {{ . }}{{ end }}" data-note="note-{{ .note }}">{{ .term }}</span>
+  {{- else if .mark -}}<mark{{ with .tone }} class="{{ . }}"{{ end }}>{{ .mark }}</mark>
+  {{- else -}}{{ .text }}{{- end -}}
+{{- end -}}
+{{ printf "</%s>" .tag | safeHTML }}
+{{- range .segs }}{{ if .term }}
+<p class="note" id="note-{{ .note }}">{{ index $notes .note }}</p>
+{{- end }}{{ end }}

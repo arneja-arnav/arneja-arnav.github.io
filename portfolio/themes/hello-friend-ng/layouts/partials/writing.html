@@ -9,18 +9,21 @@
   {{- end -}}
 {{- end }}{{ end -}}
 {{- $fmt := site.Params.dateform | default "Jan 2, 2006" -}}
-<section class="card" aria-labelledby="writing">
-    <h2 id="writing">Writing</h2>
-    {{- if $posts }}
-    <ul class="posts">
-        {{- range first 5 $posts }}
-        <li><a href="{{ .url }}" rel="noopener" target="_blank">{{ .title }}</a> <time datetime="{{ .date.Format "2006-01-02" }}">{{ .date.Format $fmt }}</time></li>
+<section id="writing" data-spy-section aria-labelledby="writing-h">
+    <h2 class="eyebrow" id="writing-h">Writing</h2>
+    <div class="cardx">
+        {{- if $posts }}
+        <h3>Latest on Substack</h3>
+        <ul class="posts">
+            {{- range first 5 $posts }}
+            <li><a class="post" href="{{ .url }}" rel="noopener" target="_blank">{{ .title }}</a> <time class="meta" datetime="{{ .date.Format "2006-01-02" }}">{{ .date.Format $fmt }}</time></li>
+            {{- end }}
+        </ul>
         {{- end }}
-    </ul>
-    {{- end }}
-    <ul>
-        {{- range site.Params.social }}{{ if and (eq .name "substack") (hasPrefix .url "https://") }}
-        <li><a href="{{ .url }}" rel="noopener" target="_blank">{{ if $posts }}All posts on Substack{{ else }}Substack{{ end }}</a>{{ if not $posts }}<small>{{ .url | replaceRE "^https?://" "" | replaceRE "/$" "" }}</small>{{ end }}</li>
-        {{- end }}{{ end }}
-    </ul>
+        <ul class="links">
+            {{- range site.Params.social }}{{ if and (eq .name "substack") (hasPrefix .url "https://") }}
+            <li><a href="{{ .url }}" rel="noopener" target="_blank"><span>{{ if $posts }}All posts on Substack{{ else }}Substack{{ end }}</span>{{ if not $posts }}<span>{{ .url | replaceRE "^https?://" "" | replaceRE "/$" "" }}</span>{{ end }}</a></li>
+            {{- end }}{{ end }}
+        </ul>
+    </div>
 </section>

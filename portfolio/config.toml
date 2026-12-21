@@ -13,6 +13,9 @@ disableKinds = ["taxonomy", "term"]
   dateformNumTime = "2006-01-02 15:04"
 
   # Subtitle for home
+  # Initials shown in the header badge and icons
+  monogram = "AS"
+
   homeSubtitle = "Cybersecurity consultant, IT audit"
 
   # Set disableReadOtherPosts to true in order to hide the links to other posts.

@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section class="page" aria-labelledby="projects-h">
+    <p class="eyebrow">Projects</p>
+    <h1 id="projects-h">{{ .Title }}</h1>
+    {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+    {{- $pages := .Pages.ByDate.Reverse }}
+    <div class="grid">
+        {{- range $pages }}{{ partial "project-card.html" . }}{{ end }}
+    </div>
+</section>
+{{ end }}

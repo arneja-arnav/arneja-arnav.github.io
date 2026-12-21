@@ -1,5 +1,0 @@
-<a class="logo-link" href="{{ if .Site.Params.Logo.LogoHomeLink }}{{ .Site.Params.Logo.LogoHomeLink }}{{ else }}{{ .Site.BaseURL | relLangURL }}{{ end }}" aria-label="{{ .Site.Title }}, home">
-    <div class="logo">
-        <span class="logo__text">{{ with .Site.Params.Logo.logoText }}{{ . }}{{ else }}{{ .Site.Title }}{{ end }}</span><span class="logo__dot" aria-hidden="true"></span>
-    </div>
-</a>

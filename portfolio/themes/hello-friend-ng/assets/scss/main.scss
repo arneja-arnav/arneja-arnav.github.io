@@ -1,22 +1,4 @@
-/* Must be loaded before everything else */
+/* Rail style. Normalize first. */
 @import "normalize";
 @import "prism";
-@import "flag-icons";
-
-/* Main stuff */
-@import "variables";
-@import "mixins";
-@import "fonts";
-@import "buttons";
-/* Modules */
-@import "header";
-@import "logo";
-@import "menu";
-@import "main";
-@import "list";
-@import "single";
-@import "footer";
-@import "sharing-buttons";
-@import "tables";
-@import "404";
-@import "editorial";
+@import "rail";

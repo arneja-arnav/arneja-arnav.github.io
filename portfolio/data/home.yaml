@@ -1,0 +1,30 @@
+# Wording for the home page sections. Edit here, not in the templates.
+# A paragraph is a list of pieces: plain text, a "term" (opens its note when
+# selected; the note is visible as normal text if JavaScript is off) or a "mark".
+lead: "That is the work I do day to day. Select the highlighted words on this page to read what they mean."
+areasLabel: "Background in"
+areas:
+  - Operating systems
+  - System design
+  - Algorithm design
+  - Research
+  - Instrumentation
+  - Electronics and control engineering
+intro:
+  - text: "I'm Arnavdeep Singh Arneja, a cybersecurity consultant working with Deloitte, focused on "
+  - term: "IT audit"
+    note: audit
+  - text: "."
+aboutHeading: "Background"
+about:
+  - - text: "I hold an engineering degree from Thapar Institute of Engineering and Technology, where my major was instrumentation, with electronics and control engineering."
+  - - text: "I also built up a software side: operating systems, system design and algorithm design, along with some research. Knowing both the "
+    - term: "hardware and the software"
+      note: both
+      tone: m3
+    - text: " helps me understand how the systems I review actually work."
+notes:
+  audit: "IT audit means checking that an organisation's technology systems and controls are secure, reliable and working as intended."
+  both: "Hardware side: instrumentation, electronics and control engineering. Software side: operating systems, system design, algorithm design and some research."
+contact: "Feel free to {link} for inquiries or collaborations."
+contactLink: "contact me"

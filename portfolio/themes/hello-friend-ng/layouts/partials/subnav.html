@@ -1,0 +1,9 @@
+{{- $hasProjects := gt (len (where site.RegularPages "Section" "projects")) 0 }}
+{{- $home := .IsHome }}
+<nav class="mobnav{{ if not $home }} mobnav--always{{ end }}" aria-label="{{ if $home }}Sections{{ else }}Site{{ end }}">
+{{- if $home }}
+    <a href="#intro">Intro</a><a href="#about">About</a>{{ if $hasProjects }}<a href="#projects">Projects</a>{{ end }}<a href="#writing">Writing</a><a href="#contact">Contact</a>
+{{- else }}
+    <a href="{{ "/" | relURL }}">Home</a><a href="{{ "about/" | relURL }}"{{ if eq .Section "about" }} aria-current="page"{{ end }}>About</a>{{ if $hasProjects }}<a href="{{ "projects/" | relURL }}"{{ if eq .Section "projects" }} aria-current="page"{{ end }}>Projects</a>{{ end }}<a href="{{ printf "%s#writing" ("/" | relURL) }}">Writing</a><a href="{{ printf "%s#contact" ("/" | relURL) }}">Contact</a>
+{{- end }}
+</nav>

@@ -1,0 +1,12 @@
+{{- if .IsHome }}
+{{- $hasProjects := gt (len (where site.RegularPages "Section" "projects")) 0 }}
+<nav class="rail" aria-label="Sections">
+  <ol>
+    <li><a href="#intro" data-spy>Intro</a></li>
+    <li><a href="#about" data-spy>About</a></li>
+    {{- if $hasProjects }}<li><a href="#projects" data-spy>Projects</a></li>{{ end }}
+    <li><a href="#writing" data-spy>Writing</a></li>
+    <li><a href="#contact" data-spy>Contact</a></li>
+  </ol>
+</nav>
+{{- end }}

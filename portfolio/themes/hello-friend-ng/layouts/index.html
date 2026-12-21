@@ -1,35 +1,58 @@
-{{ define "body" }}
-    <body>
-{{ end }}
-
 {{ define "main" }}
-    <main class="home">
-        <h1>{{ .Site.Title }}</h1>
+{{- $home := site.Data.home }}
+{{- $projects := (where site.RegularPages "Section" "projects").ByDate.Reverse }}
+<section id="intro" data-spy-section>
+    {{ with .Site.Params.homeSubtitle }}<p class="eyebrow">{{ . }}</p>{{ end }}
+    {{ partial "rich.html" (dict "tag" "h1" "segs" $home.intro) }}
+    <p class="lead">{{ $home.lead }}</p>
+    <p class="legend" id="areas-label">{{ $home.areasLabel }}</p>
+    <ul class="chips" aria-labelledby="areas-label">
+        {{- range $home.areas }}<li>{{ . }}</li>{{ end }}
+    </ul>
+</section>
 
-        {{- with .Site.Params.homeSubtitle }}
-        <div class="home__summary"><p>{{ . }}</p></div>
-        {{- end }}
+<section id="about" data-spy-section aria-labelledby="about-h">
+    <h2 class="eyebrow" id="about-h">About</h2>
+    <h3>{{ $home.aboutHeading }}</h3>
+    {{- range $home.about }}
+    {{ partial "rich.html" (dict "tag" "p" "segs" .) }}
+    {{- end }}
+    <p><a href="{{ "about/" | relURL }}">{{ with site.GetPage "/about" }}{{ .Title }}{{ else }}About{{ end }}</a></p>
+</section>
 
-        {{- with .Site.Params.social }}
-        <ul class="social">
-            {{- range . }}
-            <li><a href="{{ .url }}" rel="me noopener"{{ if hasPrefix .url "http" }} target="_blank"{{ end }}>{{ partial "svg.html" . }}{{ if eq .name "github" }}GitHub{{ else if eq .name "linkedin" }}LinkedIn{{ else }}{{ .name | humanize | title }}{{ end }}</a></li>
+{{- if $projects }}
+<section id="projects" data-spy-section aria-labelledby="projects-h">
+    <h2 class="eyebrow" id="projects-h">Projects</h2>
+    <div class="grid">
+        {{- range first 4 $projects }}{{ partial "project-card.html" . }}{{ end }}
+    </div>
+    {{- if gt (len $projects) 4 }}
+    <p class="more"><a href="{{ "projects/" | relURL }}">All projects</a></p>
+    {{- end }}
+</section>
+{{- end }}
+
+{{ partial "writing.html" . }}
+
+<section id="contact" data-spy-section aria-labelledby="contact-h">
+    <h2 class="eyebrow" id="contact-h">Contact</h2>
+    {{- $mail := "" }}{{ range site.Params.social }}{{ if eq .name "email" }}{{ $mail = .url }}{{ end }}{{ end }}
+    <p>{{ replace ($home.contact | htmlEscape) "{link}" (printf `<a href="%s">%s</a>` ($mail | htmlEscape) ($home.contactLink | htmlEscape)) | safeHTML }}</p>
+    <div class="cardx">
+        <h3>Links</h3>
+        <ul class="links">
+            {{- range site.Params.social }}
+            {{- $label := .name | humanize | title }}{{ if eq .name "github" }}{{ $label = "GitHub" }}{{ else if eq .name "linkedin" }}{{ $label = "LinkedIn" }}{{ end }}
+            {{- $detail := .url }}
+            {{- if eq .name "email" }}{{ $detail = strings.TrimPrefix "mailto:" .url }}
+            {{- else if eq .name "substack" }}{{ $detail = index (split (strings.TrimPrefix "https://" .url) ".") 0 }}
+            {{- else }}{{ $detail = path.Base (strings.TrimSuffix "/" .url) }}{{ end }}
+            <li><a href="{{ .url }}"{{ if hasPrefix .url "http" }} rel="me noopener" target="_blank"{{ end }}><span>{{ $label }}</span><span>{{ $detail }}</span></a></li>
             {{- end }}
+            {{- range site.Menus.main }}{{ if eq .Identifier "CV" }}
+            <li><a href="{{ .URL }}" rel="noopener" target="_blank"><span>{{ .Name }}</span><span>{{ if hasPrefix .URL "https://drive.google.com/" }}Google Drive{{ end }}</span></a></li>
+            {{- end }}{{ end }}
         </ul>
-        {{- end }}
-
-        <div class="cards">
-            {{ partial "writing.html" . }}
-        </div>
-
-        {{ $projects := where .Site.RegularPages "Section" "projects" }}
-        {{ with $projects }}
-        <section class="home__projects" aria-labelledby="projects">
-            <h2 id="projects">Projects</h2>
-            <div class="cards">
-                {{ range . }}{{ partial "project-card.html" . }}{{ end }}
-            </div>
-        </section>
-        {{ end }}
-    </main>
+    </div>
+</section>
 {{ end }}
