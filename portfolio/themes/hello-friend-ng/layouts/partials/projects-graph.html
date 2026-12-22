@@ -1,0 +1,32 @@
+{{- /* Connected graph of projects, linked by shared tags. Takes the project pages, newest first.
+       Renders nothing unless there are 3 or more published projects and at least one shared tag.
+       The cards below it are the text equivalent and the no-JavaScript fallback. */ -}}
+{{- $nodes := slice }}{{ $edges := slice }}{{ $seen := slice -}}
+{{- range . -}}
+    {{- if and (not .Draft) (ne .Params.sample true) -}}
+        {{- /* Compare tags ignoring case; show them as written. */ -}}
+        {{- $keys := slice }}{{ $tags := slice -}}
+        {{- range .Params.tags -}}
+            {{- $key := lower . -}}
+            {{- if not (in $keys $key) }}{{ $keys = $keys | append $key }}{{ $tags = $tags | append . }}{{ end -}}
+        {{- end -}}
+        {{- $i := len $seen -}}
+        {{- range $j, $other := $seen -}}
+            {{- $shared := slice -}}
+            {{- range $tags }}{{ if in $other (lower .) }}{{ $shared = $shared | append . }}{{ end }}{{ end -}}
+            {{- if $shared }}{{ $edges = $edges | append (dict "a" $j "b" $i "tags" $shared) }}{{ end -}}
+        {{- end -}}
+        {{- $seen = $seen | append (slice $keys) -}}
+        {{- $nodes = $nodes | append (dict "title" .Title "url" .RelPermalink "tags" $tags) -}}
+    {{- end -}}
+{{- end -}}
+{{- if and (ge (len $nodes) 3) $edges -}}
+{{- $js := resources.Get "js/projects-graph.js" | resources.Minify | resources.Fingerprint "sha512" }}
+<figure class="graph" aria-labelledby="graph-cap" hidden>
+    <figcaption id="graph-cap" class="graph__cap">Projects linked by shared tags. Thicker line, more tags in common.</figcaption>
+    <div class="graph__field"></div>
+    <div class="graph__panel" aria-live="polite"></div>
+</figure>
+<script type="application/json" id="graph-data">{{ dict "nodes" $nodes "edges" $edges | jsonify | safeJS }}</script>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end -}}
