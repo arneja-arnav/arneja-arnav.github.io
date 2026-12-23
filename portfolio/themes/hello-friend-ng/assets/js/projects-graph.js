@@ -14,7 +14,7 @@
   var NS = "http://www.w3.org/2000/svg";
 
   var picked = null, hover = null, focus = null, shownPanel;
-  var narrow = null, width = 0, order = [], pos = [];
+  var narrow = null, width = 0, height = 0, order = [], pos = [];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -139,38 +139,85 @@
     return Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
   }
 
+  function makeLabel(e) {
+    var l = el("span", "graph__lbl");
+    l.setAttribute("aria-hidden", "true");
+    e.tags.forEach(function (tag, k) {
+      if (k) { l.appendChild(el("br")); }
+      l.appendChild(document.createTextNode(tag));
+    });
+    field.appendChild(l);
+    return l;
+  }
+
+  /* Whether the straight line from p to q passes through the box. */
+  function crosses(box, p, q) {
+    var t0 = 0, t1 = 1;
+    return [[p[0] - q[0], p[0] - box.l], [q[0] - p[0], box.r - p[0]],
+      [p[1] - q[1], p[1] - box.t], [q[1] - p[1], box.b - p[1]]].every(function (c) {
+      if (!c[0]) { return c[1] >= 0; }
+      var t = c[1] / c[0];
+      if (c[0] < 0) { t0 = Math.max(t0, t); } else { t1 = Math.min(t1, t); }
+      return t0 <= t1;
+    });
+  }
+
+  /* A label sits a fraction t along its link, shifted sideways by f times its
+     half size, so with f under 1 it always stays on the link. */
+  function spot(from, to, w, h, t, f) {
+    var dx = to[0] - from[0], dy = to[1] - from[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len, off = f * (Math.abs(nx) * w + Math.abs(ny) * h) / 2;
+    return [from[0] + dx * t + nx * off, from[1] + dy * t + ny * off];
+  }
+
   /* Wide screens: name the shared tags on the active links, towards the far end
-     (mid points pile up in the middle), moved along the line to avoid collisions. */
+     (mid points pile up in the middle). A label never covers a project or another
+     label, or leaves the frame; with no free place it is left out (the panel
+     lists every shared tag). */
   function label(active) {
     field.querySelectorAll(".graph__lbl").forEach(function (l) { l.remove(); });
     if (active === null || narrow) { return; }
-    var taken = nodes.map(function (n, i) { return boxAt(pos[i][0], pos[i][1], n.button.offsetWidth + 6, n.button.offsetHeight + 6); });
-    E.forEach(function (e) {
-      if (e.a !== active && e.b !== active) { return; }
-      var from = pos[active], to = pos[e.a === active ? e.b : e.a];
-      var l = el("span", "graph__lbl");
-      l.setAttribute("aria-hidden", "true");
-      e.tags.forEach(function (tag, k) {
-        if (k) { l.appendChild(el("br")); }
-        l.appendChild(document.createTextNode(tag));
-      });
-      field.appendChild(l);
-      var w = l.offsetWidth, h = l.offsetHeight, best = null;
-      /* Stay on the line if any point of it is free; only then step aside. */
-      [0, -0.55, 0.55, -1.1, 1.1].some(function (side) {
-        return [0.65, 0.55, 0.75, 0.5, 0.45, 0.85, 0.35, 0.25].some(function (t) {
-          var x = from[0] + (to[0] - from[0]) * t + side * w;
-          var y = from[1] + (to[1] - from[1]) * t;
-          x = Math.max(w / 2 + 2, Math.min(width - w / 2 - 2, x));
-          var box = boxAt(x, y, w, h);
-          var hit = taken.reduce(function (s, o) { return s + overlap(box, o); }, 0);
-          if (!best || hit < best.hit) { best = { x: x, y: y, hit: hit, box: box }; }
-          return hit === 0;
+    var boxes = nodes.map(function (n, i) { return boxAt(pos[i][0], pos[i][1], n.button.offsetWidth + 6, n.button.offsetHeight + 6); });
+    var free = function (box, taken) { return taken.every(function (o) { return !overlap(box, o); }); };
+    var links = E.filter(function (e) { return e.a === active || e.b === active; }).map(function (e) {
+      var l = makeLabel(e);
+      return { el: l, from: pos[active], to: pos[e.a === active ? e.b : e.a], w: l.offsetWidth, h: l.offsetHeight };
+    });
+    links.forEach(function (k) {
+      k.slots = [];
+      for (var step = 15; step <= 85; step++) {
+        var t = step / 100;
+        [0, -0.45, 0.45, -0.9, 0.9].forEach(function (f) {
+          var c = spot(k.from, k.to, k.w, k.h, t, f), box = boxAt(c[0], c[1], k.w, k.h);
+          if (box.l < 2 || box.t < 2 || box.r > width - 2 || box.b > height - 2 || !free(box, boxes)) { return; }
+          /* Prefer spots that stay clear of the other links being labelled. */
+          var others = links.filter(function (o) { return o !== k && crosses(box, o.from, o.to); }).length;
+          k.slots.push({ at: c, box: boxAt(c[0], c[1], k.w + 4, k.h + 4), cost: others + Math.abs(t - 0.65) + Math.abs(f) / 4 });
         });
+      }
+      k.slots.sort(function (x, y) { return x.cost - y.cost; });
+    });
+    /* Fewest choices first. A link left without room goes first on the next try. */
+    var queue = links.slice().sort(function (x, y) { return x.slots.length - y.slots.length; });
+    var best = null;
+    for (var round = 0; round <= links.length; round++) {
+      var taken = [], got = [], missed = null;
+      queue.forEach(function (k) {
+        var found = null;
+        k.slots.some(function (s) { if (free(s.box, taken)) { found = s; } return !!found; });
+        if (found) { taken.push(found.box); got.push({ k: k, at: found.at }); }
+        else if (!missed && k.slots.length) { missed = k; }
       });
-      l.style.left = best.x + "px";
-      l.style.top = best.y + "px";
-      taken.push(best.box);
+      if (!best || got.length > best.length) { best = got; }
+      if (!missed) { break; }
+      queue.splice(queue.indexOf(missed), 1);
+      queue.unshift(missed);
+    }
+    links.forEach(function (k) { k.el.remove(); });
+    best.forEach(function (g) {
+      field.appendChild(g.k.el);
+      g.k.el.style.left = g.at[0] + "px";
+      g.k.el.style.top = g.at[1] + "px";
     });
   }
 
@@ -222,8 +269,16 @@
       maxW = Math.max(maxW, n.button.offsetWidth);
       maxH = Math.max(maxH, n.button.offsetHeight);
     });
-    var gap = 18, height = Math.max(320, count * 52), tries = 0, clash = true;
+    var gap = 18, tries = 0, clash = true;
+    height = Math.max(320, count * 52);
     var size = nodes.map(function (n) { return [n.button.offsetWidth, n.button.offsetHeight]; });
+    /* Linked projects also need room between them for the tag label. */
+    var room = {};
+    E.forEach(function (e) {
+      var l = makeLabel(e);
+      room[e.a + "," + e.b] = room[e.b + "," + e.a] = [l.offsetWidth + 10, l.offsetHeight + 10];
+      l.remove();
+    });
     var xy;
     while (clash && tries++ < 12) {
       var rx = width / 2 - maxW / 2 - 12, ry = height / 2 - maxH / 2 - 16;
@@ -239,8 +294,10 @@
         for (var i = 0; i < count; i++) {
           for (var j = i + 1; j < count; j++) {
             var dx = xy[j][0] - xy[i][0], dy = xy[j][1] - xy[i][1];
-            var ox = (size[i][0] + size[j][0]) / 2 + gap - Math.abs(dx);
-            var oy = (size[i][1] + size[j][1]) / 2 + gap - Math.abs(dy);
+            /* Label room is dropped if a few taller tries cannot provide it. */
+            var need = (tries < 5 && room[i + "," + j]) || [gap, gap];
+            var ox = (size[i][0] + size[j][0]) / 2 + Math.max(gap, need[0]) - Math.abs(dx);
+            var oy = (size[i][1] + size[j][1]) / 2 + Math.max(gap, need[1]) - Math.abs(dy);
             if (ox <= 0.5 || oy <= 0.5) { continue; }
             clash = true;
             var axis = ox < oy ? 0 : 1;
@@ -299,7 +356,7 @@
       order = arrange(!narrow);
       reorder();
     }
-    var height = narrow ? layoutNarrow() : layoutWide();
+    height = narrow ? layoutNarrow() : layoutWide();
     field.style.height = height + "px";
     svg.setAttribute("width", width);
     svg.setAttribute("height", height);
